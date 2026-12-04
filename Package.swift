@@ -13,12 +13,12 @@ let package = Package(
     ],
     products: [
         .library(
-            name: "RFC 1123",
-            targets: ["RFC 1123"]
+            name: "IETF RFC 1123",
+            targets: ["IETF RFC 1123"]
         ),
         .library(
-            name: "RFC 1123 Foundation Integration",
-            targets: ["RFC 1123 Foundation Integration"]
+            name: "IETF RFC 1123 Foundation Integration",
+            targets: ["IETF RFC 1123 Foundation Integration"]
         ),
     ],
     traits: [
@@ -60,7 +60,7 @@ let package = Package(
     ],
     targets: [
         .target(
-            name: "RFC 1123",
+            name: "IETF RFC 1123",
             dependencies: [
                 .product(name: "IETF RFC", package: "ietf-rfc"),
                 .product(name: "RFC 1035", package: "ietf-rfc-1035"),
@@ -74,22 +74,22 @@ let package = Package(
             ]
         ),
         .target(
-            name: "RFC 1123 Foundation Integration",
+            name: "IETF RFC 1123 Foundation Integration",
             dependencies: [
-                .target(name: "RFC 1123")
+                .target(name: "IETF RFC 1123")
             ]
         ),
         .testTarget(
-            name: "RFC 1123 Foundation Integration Tests",
+            name: "IETF RFC 1123 Foundation Integration Tests",
             dependencies: [
-                .target(name: "RFC 1123"),
-                .target(name: "RFC 1123 Foundation Integration"),
+                .target(name: "IETF RFC 1123"),
+                .target(name: "IETF RFC 1123 Foundation Integration"),
             ]
         ),
         .testTarget(
-            name: "RFC 1123 Tests",
+            name: "IETF RFC 1123 Tests",
             dependencies: [
-                .target(name: "RFC 1123"),
+                .target(name: "IETF RFC 1123"),
                 .product(name: "RFC 1035", package: "ietf-rfc-1035"),
                 .product(name: "Byte", package: "byte"),
                 .product(name: "ASCII", package: "ascii"),

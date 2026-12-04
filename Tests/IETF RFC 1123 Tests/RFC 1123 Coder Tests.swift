@@ -3,21 +3,17 @@
     import Coder
     import Cursor
     import Parser
-    import RFC_1123
+    import IETF_RFC_1123
     import Serializer
     import Testing
 
-    @Suite
-    struct `RFC 1123 Coder Tests` {
+    extension IETF.RFC.`1123`.Domain.Label {
+        @Suite struct Test {
+            @Suite struct Unit {}
+        }
     }
 
-    extension `RFC 1123 Coder Tests` {
-        @Suite struct `Domain Tests` {}
-
-        @Suite struct `Label Tests` {}
-    }
-
-    extension `RFC 1123 Coder Tests`.`Domain Tests` {
+    extension IETF.RFC.`1123`.Domain.Test.Unit {
 
         @Test
         func `reads a host name and stops at the port colon`() throws {
@@ -92,7 +88,7 @@
         }
     }
 
-    extension `RFC 1123 Coder Tests`.`Label Tests` {
+    extension IETF.RFC.`1123`.Domain.Label.Test.Unit {
 
         @Test
         func `reads a label and stops at the dot`() throws {

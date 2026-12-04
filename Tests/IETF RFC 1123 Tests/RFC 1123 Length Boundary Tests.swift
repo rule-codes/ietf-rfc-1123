@@ -1,6 +1,6 @@
 #if Coder
     import Byte
-    import RFC_1123
+    import IETF_RFC_1123
     import Testing
 
     enum `RFC 1123 Length Boundary Tests` {}

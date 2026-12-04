@@ -1,4 +1,4 @@
-import RFC_1123
+import IETF_RFC_1123
 import Testing
 
 enum `IETF.RFC.1123.Domain Tests` {}

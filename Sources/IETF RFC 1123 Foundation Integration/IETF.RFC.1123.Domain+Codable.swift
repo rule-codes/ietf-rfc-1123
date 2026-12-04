@@ -1,4 +1,4 @@
-public import RFC_1123
+public import IETF_RFC_1123
 
 extension IETF.RFC.`1123`.Domain: Encodable, Decodable {
 

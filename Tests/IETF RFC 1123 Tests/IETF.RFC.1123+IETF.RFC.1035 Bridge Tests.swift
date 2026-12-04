@@ -1,6 +1,6 @@
 import Byte
+import IETF_RFC_1123
 import RFC_1035
-import RFC_1123
 import Testing
 
 enum `IETF.RFC.1123+IETF.RFC.1035 Bridge Tests` {}

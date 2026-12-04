@@ -1,8 +1,13 @@
-import RFC_1123
+import IETF_RFC_1123
 import Testing
 
-@Suite
-struct `RFC 1123 Tests` {
+extension IETF.RFC.`1123`.Domain {
+    @Suite struct Test {
+        @Suite struct Unit {}
+    }
+}
+
+extension IETF.RFC.`1123`.Domain.Test.Unit {
 
     @Test
     func `a domain is built from its text form`() throws {

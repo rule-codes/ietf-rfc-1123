@@ -19,15 +19,28 @@ extension IETF.RFC.`1123`.Domain {
 extension IETF.RFC.`1123`.Domain.Label: Hashable {
 
     public func hash(into hasher: inout Hasher) {
-        hasher.combine(rawValue.lowercased())
+        hasher.combine(folded)
     }
 
     public static func == (lhs: Self, rhs: Self) -> Bool {
-        lhs.rawValue.lowercased() == rhs.rawValue.lowercased()
+        lhs.folded == rhs.folded
     }
 
     public static func == (lhs: Self, rhs: String) -> Bool {
-        lhs.rawValue.lowercased() == rhs.lowercased()
+        lhs.folded == rhs.lowercased()
+    }
+}
+
+extension IETF.RFC.`1123`.Domain.Label {
+
+    /// The text form in lowercase, which equality and hashing compare.
+    var folded: String {
+        rawValue.lowercased()
+    }
+
+    /// The UTF-8 bytes of the text form.
+    var utf8: String.UTF8View {
+        rawValue.utf8
     }
 }
 
