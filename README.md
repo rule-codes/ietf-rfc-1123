@@ -1,6 +1,6 @@
 # ietf-rfc-1123
 
-Use this package when you need a host name checked against RFC 1123, the rules that let a label start with a digit, as in `123.example.com`. Start from `IETF.RFC.`1123`.Domain`, or `IETF.RFC.`1123`.Domain.Label` for a single label. If you need DNS names under RFC 1035, use swift-rfc-1035. If you want a name valid under both, use `Domain` from swift-domain-standard. For internationalized names, use swift-rfc-5890. For `Codable`, add the `IETF RFC 1123 Foundation Integration` product.
+Use this package when you need a host name checked against RFC 1123, the rules that let a label start with a digit, as in `123.example.com`. Start from `IETF.RFC.`1123`.Domain`, or `IETF.RFC.`1123`.Domain.Label` for a single label. If you need DNS names under RFC 1035, use ietf-rfc-1035. If you want a name valid under both, use `Domain` from domain. For internationalized names, use ietf-rfc-5890. For `Codable`, add the `IETF RFC 1123 Foundation Integration` product.
 
 ## Laws
 
