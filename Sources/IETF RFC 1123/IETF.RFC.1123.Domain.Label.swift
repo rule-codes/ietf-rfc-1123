@@ -3,7 +3,7 @@ public import Byte
 
 extension IETF.RFC.`1123`.Domain {
 
-    public struct Label: Sendable {
+    @frozen public struct Label: Sendable {
 
         public let rawValue: String
 
@@ -33,12 +33,10 @@ extension IETF.RFC.`1123`.Domain.Label: Hashable {
 
 extension IETF.RFC.`1123`.Domain.Label {
 
-    /// The text form in lowercase, which equality and hashing compare.
     var folded: String {
         rawValue.lowercased()
     }
 
-    /// The UTF-8 bytes of the text form.
     var utf8: String.UTF8View {
         rawValue.utf8
     }
