@@ -133,21 +133,20 @@ extension IETF.RFC.`1123`.Domain {
     }
 
     public func addingSubdomain(_ components: [String]) throws(Error) -> IETF.RFC.`1123`.Domain {
-        var newLabels: [Label] = []
+        guard components.count + labels.count <= Limits.maxLabels else {
+            throw Error.tooManyLabels
+        }
+        var allLabels: [Label] = []
+        allLabels.reserveCapacity(components.count + labels.count)
         for component in components {
             do throws(Label.Error) {
-                newLabels.append(try Label(ascii: component.utf8.map(Byte.init(bitPattern:))))
+                allLabels.append(try Label(component))
             } catch {
                 throw Error.invalidLabel(error)
             }
         }
-
-        let allLabels = newLabels + labels
-        guard allLabels.count <= Limits.maxLabels else {
-            throw Error.tooManyLabels
-        }
-
-        let newName = (components + labels.map({ $0.description })).joined(separator: ".")
+        allLabels.append(contentsOf: labels)
+        let newName = Self.name(of: allLabels)
         guard newName.count <= Limits.maxLength else {
             throw Error.tooLong(newName.count)
         }
@@ -162,14 +161,14 @@ extension IETF.RFC.`1123`.Domain {
     public func parent() -> IETF.RFC.`1123`.Domain? {
         guard labels.count > 1 else { return nil }
         let parentLabels = Array(labels.dropFirst())
-        let parentName = parentLabels.map({ $0.description }).joined(separator: ".")
+        let parentName = Self.name(of: parentLabels)
         return IETF.RFC.`1123`.Domain(__unchecked: (), rawValue: parentName, labels: parentLabels)
     }
 
     public func root() -> IETF.RFC.`1123`.Domain? {
         guard labels.count >= 2 else { return nil }
         let rootLabels = Array(labels.suffix(2))
-        let rootName = rootLabels.map({ $0.description }).joined(separator: ".")
+        let rootName = Self.name(of: rootLabels)
         return IETF.RFC.`1123`.Domain(__unchecked: (), rawValue: rootName, labels: rootLabels)
     }
 }
@@ -185,7 +184,7 @@ extension IETF.RFC.`1123`.Domain {
             throw Error.tooManyLabels
         }
 
-        let name = labels.map({ $0.description }).joined(separator: ".")
+        let name = Self.name(of: labels)
         guard name.count <= Limits.maxLength else {
             throw Error.tooLong(name.count)
         }
@@ -219,6 +218,7 @@ extension IETF.RFC.`1123`.Domain {
         }
 
         var labels: [Label] = []
+        labels.reserveCapacity(components.count)
         for label in components.reversed() {
             do throws(Label.Error) {
                 labels.append(try Label(label))
@@ -233,8 +233,24 @@ extension IETF.RFC.`1123`.Domain {
 
 extension IETF.RFC.`1123`.Domain {
 
+    static func name(of labels: [Label]) -> String {
+        var name = ""
+        var length = Swift.max(labels.count - 1, 0)
+        for label in labels { length += label.description.utf8.count }
+        name.reserveCapacity(length)
+        for label in labels {
+            if !name.isEmpty { name.append(".") }
+            name.append(label.description)
+        }
+        return name
+    }
+
+    static func isPunycode(_ label: Label) -> Bool {
+        label.description.utf8.prefix(4).lazy.map { $0 | 0x20 }.elementsEqual("xn--".utf8)
+    }
+
     static func validateTopLevel(_ tld: Label) throws(Error) {
-        guard !tld.description.lowercased().hasPrefix("xn--") else { return }
+        guard !isPunycode(tld) else { return }
         for byte in tld.description.utf8 {
             let isLetter: Bool
             do throws(ASCII.Code.Error) {
