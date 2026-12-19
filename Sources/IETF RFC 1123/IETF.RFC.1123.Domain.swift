@@ -7,15 +7,19 @@ extension IETF.RFC.`1123` {
 
         public let rawValue: String
 
-        package let labels: [Domain.Label]
+        public let labels: [Domain.Label]
+
+        public let isFullyQualified: Bool
 
         init(
             __unchecked: Void,
             rawValue: String,
-            labels: [Domain.Label]
+            labels: [Domain.Label],
+            isFullyQualified: Bool = false
         ) {
             self.rawValue = rawValue
             self.labels = labels
+            self.isFullyQualified = isFullyQualified
         }
     }
 }
@@ -65,10 +69,7 @@ extension IETF.RFC.`1123`.Domain {
             throw Error.empty
         }
 
-        let length = bytes.count
-        guard length <= Limits.maxLength else {
-            throw Error.tooLong(length)
-        }
+        var length = bytes.count
 
         var labelSlices: [Bytes.SubSequence] = []
         var currentStart = bytes.startIndex
@@ -85,6 +86,17 @@ extension IETF.RFC.`1123`.Domain {
         }
 
         labelSlices.append(bytes[currentStart..<bytes.endIndex])
+
+        var isFullyQualified = false
+        if labelSlices.count > 1, labelSlices.last?.isEmpty == true {
+            labelSlices.removeLast()
+            isFullyQualified = true
+            length -= 1
+        }
+
+        guard length <= Limits.maxLength else {
+            throw Error.tooLong(length)
+        }
 
         guard labelSlices.count <= Limits.maxLabels else {
             throw Error.tooManyLabels
@@ -105,8 +117,13 @@ extension IETF.RFC.`1123`.Domain {
             try Self.validateTopLevel(tld)
         }
 
-        let rawValue = String(decoding: bytes, as: UTF8.self)
-        self.init(__unchecked: (), rawValue: rawValue, labels: labels)
+        let rawValue = String(decoding: bytes.prefix(length), as: UTF8.self)
+        self.init(
+            __unchecked: (),
+            rawValue: rawValue,
+            labels: labels,
+            isFullyQualified: isFullyQualified
+        )
     }
 }
 

@@ -65,10 +65,10 @@ extension `IETF.RFC.1123.Domain Tests` {
         }
 
         @Test
-        func `Trailing dot is rejected`() throws {
-            #expect(throws: IETF.RFC.`1123`.Domain.Error.invalidLabel(.empty)) {
-                _ = try IETF.RFC.`1123`.Domain("com.")
-            }
+        func `Trailing dot marks a fully qualified name`() throws {
+            let domain = try IETF.RFC.`1123`.Domain("com.")
+            #expect(domain.isFullyQualified)
+            #expect(domain.name == "com")
         }
 
         @Test
@@ -89,6 +89,33 @@ extension `IETF.RFC.1123.Domain Tests` {
         func `Lone dot is rejected`() throws {
             #expect(throws: IETF.RFC.`1123`.Domain.Error.invalidLabel(.empty)) {
                 _ = try IETF.RFC.`1123`.Domain(".")
+            }
+        }
+    }
+}
+
+extension `IETF.RFC.1123.Domain Tests` {
+    @Suite struct `Fully Qualified` {
+
+        @Test
+        func `Labels are public and a trailing dot is read`() throws {
+            let domain = try IETF.RFC.`1123`.Domain("example.com.")
+            #expect(domain.labels.map(\.description) == ["example", "com"])
+            #expect(domain.isFullyQualified)
+            #expect(domain.name == "example.com")
+        }
+
+        @Test
+        func `A name without a trailing dot is not fully qualified`() throws {
+            let domain = try IETF.RFC.`1123`.Domain("example.com")
+            #expect(!domain.isFullyQualified)
+            #expect(domain == (try IETF.RFC.`1123`.Domain("example.com.")))
+        }
+
+        @Test
+        func `A double trailing dot is rejected`() throws {
+            #expect(throws: IETF.RFC.`1123`.Domain.Error.self) {
+                _ = try IETF.RFC.`1123`.Domain("example.com..")
             }
         }
     }
