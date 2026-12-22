@@ -33,5 +33,19 @@ extension `IETF.RFC.1123+IETF.RFC.1035 Bridge Tests` {
             let converted = try IETF.RFC.`1123`.Domain(domain)
             #expect(converted.name == "example.com")
         }
+
+        @Test
+        func `Host name converts to an RFC 1035 domain`() throws {
+            let domain = try IETF.RFC.`1123`.Domain("www.example.com")
+            #expect(try domain.rfc1035().name == "www.example.com")
+        }
+
+        @Test
+        func `Host name with a leading digit fails RFC 1035 conversion`() throws {
+            let domain = try IETF.RFC.`1123`.Domain("123.example.com")
+            #expect(throws: IETF.RFC.`1035`.Domain.Error.self) {
+                try domain.rfc1035()
+            }
+        }
     }
 }
