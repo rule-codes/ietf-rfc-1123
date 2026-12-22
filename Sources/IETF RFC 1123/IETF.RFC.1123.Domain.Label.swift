@@ -58,95 +58,69 @@ extension IETF.RFC.`1123`.Domain.Label {
 
     @usableFromInline
     init(text: String) throws(Error) {
-        try Self.validate(text.utf8.lazy.map(Byte.init(bitPattern:)))
-        self.init(__unchecked: (), rawValue: text)
+        try self.init(text: text, notASCII: nil)
     }
 
     public init<Bytes: Swift::Collection>(ascii bytes: Bytes) throws(Error)
     where Bytes.Element == Byte {
-        try Self.validate(bytes)
-        self.init(__unchecked: (), rawValue: String(decoding: bytes, as: UTF8.self))
+        let text = String(decoding: bytes, as: UTF8.self)
+        guard text.utf8.allSatisfy({ $0 < 0x80 }) else {
+            try self.init(text: text, notASCII: bytes.first { $0.bitPattern >= 0x80 })
+            return
+        }
+        try self.init(text: text)
     }
 
-    static func validate<Bytes: Swift::Collection>(_ bytes: Bytes) throws(Error)
-    where Bytes.Element == Byte {
-        guard let firstByte = bytes.first else {
+    init(text: String, notASCII: Byte?) throws(Error) {
+        try Self.validate(text, notASCII: notASCII)
+        self.init(__unchecked: (), rawValue: text)
+    }
+
+    static func validate(_ text: String, notASCII: Byte?) throws(Error) {
+        guard let first = text.utf8.first, let last = text.utf8.last else {
             throw Error.empty
         }
 
-        var count = 0
-        var lastByte = firstByte
-
-        for byte in bytes {
-            count += 1
-            lastByte = byte
-
+        for unit in text.utf8 {
+            let byte = Byte(bitPattern: unit)
             let code: ASCII.Code
             do throws(ASCII.Code.Error) {
                 code = try ASCII.Code(byte)
             } catch {
-                let string = String(decoding: bytes, as: UTF8.self)
                 throw Error.invalidCharacters(
-                    string,
-                    byte: byte,
+                    text,
+                    byte: notASCII ?? byte,
                     reason: "Only letters, digits, and hyphens allowed"
                 )
             }
-            let valid = code.isLetter || code.isDigit || code == ASCII.Code.hyphen
-            guard valid else {
-                let string = String(decoding: bytes, as: UTF8.self)
+            guard code.isLetter || code.isDigit || code == ASCII.Code.hyphen else {
                 throw Error.invalidCharacters(
-                    string,
+                    text,
                     byte: byte,
                     reason: "Only letters, digits, and hyphens allowed"
                 )
             }
         }
 
+        let count = text.utf8.count
         guard count <= IETF.RFC.`1123`.Domain.Limits.maxLabelLength else {
-            let string = String(decoding: bytes, as: UTF8.self)
-            throw Error.tooLong(count, label: string)
+            throw Error.tooLong(count, label: text)
         }
 
-        let firstCode: ASCII.Code
-        do throws(ASCII.Code.Error) {
-            firstCode = try ASCII.Code(firstByte)
-        } catch {
-            let string = String(decoding: bytes, as: UTF8.self)
+        let hyphen = ASCII.Code.hyphen.underlying
+        guard first != hyphen else {
             throw Error.invalidCharacters(
-                string,
-                byte: firstByte,
+                text,
+                byte: Byte(bitPattern: first),
                 reason: "Must start with a letter or digit"
             )
         }
-        guard firstCode.isLetter || firstCode.isDigit else {
-            let string = String(decoding: bytes, as: UTF8.self)
+        guard last != hyphen else {
             throw Error.invalidCharacters(
-                string,
-                byte: firstByte,
-                reason: "Must start with a letter or digit"
-            )
-        }
-
-        let lastCode: ASCII.Code
-        do throws(ASCII.Code.Error) {
-            lastCode = try ASCII.Code(lastByte)
-        } catch {
-            let string = String(decoding: bytes, as: UTF8.self)
-            throw Error.invalidCharacters(
-                string,
-                byte: lastByte,
+                text,
+                byte: Byte(bitPattern: last),
                 reason: "Must end with a letter or digit"
             )
         }
-        guard lastCode.isLetter || lastCode.isDigit else {
-            let string = String(decoding: bytes, as: UTF8.self)
-            throw Error.invalidCharacters(
-                string,
-                byte: lastByte,
-                reason: "Must end with a letter or digit"
-            )
-        }
-
     }
 }

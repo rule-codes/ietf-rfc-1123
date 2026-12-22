@@ -1,3 +1,4 @@
+import Byte
 import IETF_RFC_1123
 import Testing
 
@@ -82,6 +83,22 @@ extension `IETF.RFC.1123.Domain Tests` {
         func `Empty label after www is rejected`() throws {
             #expect(throws: IETF.RFC.`1123`.Domain.Error.invalidLabel(.empty)) {
                 _ = try IETF.RFC.`1123`.Domain("www..com")
+            }
+        }
+
+        @Test
+        func `A byte that is no UTF-8 is reported as it was given`() throws {
+            let bytes = [Byte](utf8: "ok.a") + [Byte(bitPattern: 0xFF)] + [Byte](utf8: ".com")
+            let expected = IETF.RFC.`1123`.Domain.Label.Error.invalidCharacters(
+                "a\u{FFFD}",
+                byte: Byte(bitPattern: 0xFF),
+                reason: "Only letters, digits, and hyphens allowed"
+            )
+            #expect(throws: IETF.RFC.`1123`.Domain.Error.invalidLabel(expected)) {
+                _ = try IETF.RFC.`1123`.Domain(ascii: bytes)
+            }
+            #expect(throws: expected) {
+                _ = try IETF.RFC.`1123`.Domain.Label(ascii: bytes[3..<5])
             }
         }
 

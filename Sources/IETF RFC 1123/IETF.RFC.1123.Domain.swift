@@ -60,67 +60,63 @@ extension IETF.RFC.`1123`.Domain: CustomStringConvertible {
 extension IETF.RFC.`1123`.Domain {
 
     public init(_ string: some StringProtocol) throws(Error) {
-        try self.init(ascii: string.utf8.map(Byte.init(bitPattern:)))
+        try self.init(text: String(string))
     }
 
     public init<Bytes: Swift::Collection>(ascii bytes: Bytes) throws(Error)
     where Bytes.Element == Byte {
-        guard !bytes.isEmpty else {
+        let text = String(decoding: bytes, as: UTF8.self)
+        guard text.utf8.allSatisfy({ $0 < 0x80 }) else {
+            try self.init(text: text, length: bytes.count, notASCII: bytes.first { $0.bitPattern >= 0x80 })
+            return
+        }
+        try self.init(text: text)
+    }
+
+    init(text: String) throws(Error) {
+        try self.init(text: text, length: text.utf8.count, notASCII: nil)
+    }
+
+    private init(text: String, length: Int, notASCII: Byte?) throws(Error) {
+        guard length > 0 else {
             throw Error.empty
         }
 
-        var length = bytes.count
+        let period = ASCII.Code.period.underlying
+        let isFullyQualified = text.utf8.last == period
+        let name = isFullyQualified ? text.utf8.dropLast() : text.utf8[...]
+        let nameLength = isFullyQualified ? length - 1 : length
 
-        var labelSlices: [Bytes.SubSequence] = []
-        var currentStart = bytes.startIndex
-        var i = currentStart
-
-        while i != bytes.endIndex {
-
-            if bytes[i] == ASCII.Code.period.byte {
-
-                labelSlices.append(bytes[currentStart..<i])
-                currentStart = bytes.index(after: i)
-            }
-            i = bytes.index(after: i)
+        guard nameLength <= Limits.maxLength else {
+            throw Error.tooLong(nameLength)
         }
 
-        labelSlices.append(bytes[currentStart..<bytes.endIndex])
-
-        var isFullyQualified = false
-        if labelSlices.count > 1, labelSlices.last?.isEmpty == true {
-            labelSlices.removeLast()
-            isFullyQualified = true
-            length -= 1
-        }
-
-        guard length <= Limits.maxLength else {
-            throw Error.tooLong(length)
-        }
-
-        guard labelSlices.count <= Limits.maxLabels else {
+        let count = name.count { $0 == period } + 1
+        guard count <= Limits.maxLabels else {
             throw Error.tooManyLabels
         }
 
         var labels: [Label] = []
-        labels.reserveCapacity(labelSlices.count)
-
-        for slice in labelSlices {
+        labels.reserveCapacity(count)
+        var rest = name
+        while true {
+            let end = rest.firstIndex(of: period) ?? rest.endIndex
             do throws(Label.Error) {
-                labels.append(try Label(ascii: slice))
+                labels.append(try Label(text: String(text[rest.startIndex..<end]), notASCII: notASCII))
             } catch {
                 throw Error.invalidLabel(error)
             }
+            guard end != rest.endIndex else { break }
+            rest = rest[rest.index(after: end)...]
         }
 
         if let tld = labels.last {
             try Self.validateTopLevel(tld)
         }
 
-        let rawValue = String(decoding: bytes.prefix(length), as: UTF8.self)
         self.init(
             __unchecked: (),
-            rawValue: rawValue,
+            rawValue: isFullyQualified ? String(text[..<name.endIndex]) : text,
             labels: labels,
             isFullyQualified: isFullyQualified
         )
