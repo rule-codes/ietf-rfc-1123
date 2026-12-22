@@ -2,7 +2,7 @@ public import Byte
 
 extension IETF.RFC.`1123`.Domain.Label {
 
-    @frozen public enum Error: Swift::Error, Sendable, Equatable {
+    @frozen public enum Error: Swift::Error, Equatable {
 
         case empty
 
@@ -27,3 +27,5 @@ extension IETF.RFC.`1123`.Domain.Label.Error: CustomStringConvertible {
         }
     }
 }
+
+extension IETF.RFC.`1123`.Domain.Label.Error: Swift.Hashable {}

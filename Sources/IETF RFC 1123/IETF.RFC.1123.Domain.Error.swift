@@ -1,6 +1,6 @@
 extension IETF.RFC.`1123`.Domain {
 
-    @frozen public enum Error: Swift::Error, Sendable, Equatable {
+    @frozen public enum Error: Swift::Error, Equatable {
 
         case empty
 
@@ -35,3 +35,5 @@ extension IETF.RFC.`1123`.Domain.Error: CustomStringConvertible {
         }
     }
 }
+
+extension IETF.RFC.`1123`.Domain.Error: Swift.Hashable {}

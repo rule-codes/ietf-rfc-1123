@@ -1,3 +1,4 @@
+import Byte
 import IETF_RFC_1123
 import Testing
 
@@ -103,5 +104,36 @@ extension IETF.RFC.`1123`.Domain.Test.Unit {
         let domain = try IETF.RFC.`1123`.Domain.subdomain("com", "example", "host")
 
         #expect(domain.name == "host.example.com")
+    }
+}
+
+extension IETF.RFC.`1123`.Domain.Test.Unit {
+
+    @Test
+    func `domains and labels that differ only in case are one member of a set`() throws {
+        let domains: Set = [
+            try IETF.RFC.`1123`.Domain("Example.COM"),
+            try IETF.RFC.`1123`.Domain("example.com"),
+        ]
+        let labels: Set = [
+            try IETF.RFC.`1123`.Domain.Label("Example"),
+            try IETF.RFC.`1123`.Domain.Label("EXAMPLE"),
+        ]
+
+        #expect(domains.count == 1)
+        #expect(labels.count == 1)
+    }
+
+    @Test
+    func `a label outside ASCII is refused at its first such byte`() {
+        #expect(
+            throws: IETF.RFC.`1123`.Domain.Label.Error.invalidCharacters(
+                "caf\u{E9}",
+                byte: Byte(bitPattern: 0xC3),
+                reason: "Only letters, digits, and hyphens allowed"
+            )
+        ) {
+            _ = try IETF.RFC.`1123`.Domain.Label("caf\u{E9}")
+        }
     }
 }

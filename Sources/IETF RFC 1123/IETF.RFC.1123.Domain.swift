@@ -3,7 +3,7 @@ public import Byte
 
 extension IETF.RFC.`1123` {
 
-    @frozen public struct Domain: Sendable {
+    @frozen public struct Domain {
 
         public let rawValue: String
 
@@ -84,7 +84,7 @@ extension IETF.RFC.`1123`.Domain {
 
         let period = ASCII.Code.period.underlying
         let isFullyQualified = text.utf8.last == period
-        let name = isFullyQualified ? text.utf8.dropLast() : text.utf8[...]
+        let name = text.utf8.dropLast(isFullyQualified ? 1 : 0)
         let nameLength = isFullyQualified ? length - 1 : length
 
         guard nameLength <= Limits.maxLength else {
@@ -277,3 +277,7 @@ extension IETF.RFC.`1123`.Domain {
         }
     }
 }
+
+#if Coder
+    extension IETF.RFC.`1123`.Domain: Sendable {}
+#endif

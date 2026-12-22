@@ -3,7 +3,7 @@ public import Byte
 
 extension IETF.RFC.`1123`.Domain {
 
-    @frozen public struct Label: Sendable {
+    @frozen public struct Label {
 
         public let rawValue: String
 
@@ -124,3 +124,7 @@ extension IETF.RFC.`1123`.Domain.Label {
         }
     }
 }
+
+#if Coder
+    extension IETF.RFC.`1123`.Domain.Label: Sendable {}
+#endif
