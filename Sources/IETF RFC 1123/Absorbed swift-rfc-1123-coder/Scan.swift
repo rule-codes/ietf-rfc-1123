@@ -5,12 +5,10 @@
     public import IETF_RFC
 
     extension IETF.RFC.`1123` {
-        /// Byte scanning over a cursor, shared with the wire coders of the packages above.
         public enum Scan {}
     }
 
     extension IETF.RFC.`1123`.Scan {
-        /// Takes the bytes at the front of `input` that satisfy `predicate`, and leaves the first other one.
         public static func run<Input: Cursor.`Protocol`<Byte, Never>>(
             _ input: inout Input,
             while predicate: (Byte) -> Bool
