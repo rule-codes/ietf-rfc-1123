@@ -20,7 +20,7 @@
 
         public borrowing func parse(_ input: inout Input) throws(Failure) -> Output {
             let start = input.checkpoint
-            let bytes = Scan.run(&input, while: IETF.RFC.`1123`.Grammar.isLabelByte)
+            let bytes = IETF.RFC.`1123`.Scan.run(&input, while: IETF.RFC.`1123`.Grammar.isLabelByte)
             do throws(Failure) {
                 return try IETF.RFC.`1123`.Domain.Label(ascii: bytes)
             } catch {
@@ -30,7 +30,7 @@
         }
 
         public borrowing func serialize(_ output: Output, into buffer: inout Buffer) throws(Failure) {
-            Scan.append(output.description, into: &buffer)
+            IETF.RFC.`1123`.Scan.append(output.description, into: &buffer)
         }
     }
 #endif
