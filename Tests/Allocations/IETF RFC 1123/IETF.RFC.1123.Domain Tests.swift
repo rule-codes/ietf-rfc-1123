@@ -43,5 +43,15 @@
                 )
             }
         }
+
+        @Test
+        func `IETF.RFC.1123.Domain.init(_: some StringProtocol) keeps one array of labels`() {
+            let name = "example.com"
+            Self.record("IETF.RFC.`1123`.Domain.init(_: some StringProtocol)", expected: 1) {
+                Benchmark.consume(
+                    Result { () throws(IETF.RFC.`1123`.Domain.Error) in try IETF.RFC.`1123`.Domain(name) }
+                )
+            }
+        }
     }
 #endif
