@@ -1,5 +1,6 @@
 #if Coder
     public import ASCII
+    public import ASCII_Grammar
     public import Binary
     public import Byte
 

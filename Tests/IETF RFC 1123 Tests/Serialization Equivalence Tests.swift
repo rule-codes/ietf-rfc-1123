@@ -1,5 +1,6 @@
 #if Coder
     import ASCII
+    import ASCII_Grammar
     import Binary
     import Byte
     import IETF_RFC_1123
