@@ -3,7 +3,7 @@
     "place": "Sources/IETF RFC 1123/Absorbed swift-rfc-1123-coder/IETF.RFC.1123+ASCII.swift serialize call",
     "digest": "c65901b45c36c9bb-e582b61b581c1d4d",
     "claim": "safe",
-    "reason": "Domain.rawValue is a let that only the internal init(__unchecked:rawValue:labels:isFullyQualified:) writes. init(text:length:notASCII:) hands it the text, or the text without its last period, after each part between periods became a Label; every other caller hands it name(of:), which joins the raw values of labels with periods. Label.validate(_:notASCII:) throws for a byte ASCII.Code(_: Byte) refuses, so each byte is below 0x80.",
+    "reason": "Domain.rawValue is a let that only the internal init(__unchecked:rawValue:labels:isFullyQualified:) writes. init(text:length:notASCII:) hands it the text, or the text without its last period, after each part between periods became a Label; every other caller hands it the descriptions of labels, their raw values, joined(separator:) with periods. Label.validate(_:notASCII:) throws for a byte ASCII.Code(_: Byte) refuses, so each byte is below 0x80.",
     "writer": 9838
   },
   {
