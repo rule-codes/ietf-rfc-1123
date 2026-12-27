@@ -1,5 +1,6 @@
 import ASCII
 public import Byte
+import Standard_Library_Extensions
 
 extension IETF.RFC.`1123` {
 
@@ -155,7 +156,7 @@ extension IETF.RFC.`1123`.Domain {
             }
         }
         allLabels.append(contentsOf: labels)
-        let newName = Self.name(of: allLabels)
+        let newName = allLabels.joined(separator: ".")
         guard newName.count <= Limits.maxLength else {
             throw Error.tooLong(newName.count)
         }
@@ -170,14 +171,14 @@ extension IETF.RFC.`1123`.Domain {
     public func parent() -> IETF.RFC.`1123`.Domain? {
         guard labels.count > 1 else { return nil }
         let parentLabels = Array(labels.dropFirst())
-        let parentName = Self.name(of: parentLabels)
+        let parentName = parentLabels.joined(separator: ".")
         return IETF.RFC.`1123`.Domain(__unchecked: (), rawValue: parentName, labels: parentLabels)
     }
 
     public func root() -> IETF.RFC.`1123`.Domain? {
         guard labels.count >= 2 else { return nil }
         let rootLabels = Array(labels.suffix(2))
-        let rootName = Self.name(of: rootLabels)
+        let rootName = rootLabels.joined(separator: ".")
         return IETF.RFC.`1123`.Domain(__unchecked: (), rawValue: rootName, labels: rootLabels)
     }
 }
@@ -193,7 +194,7 @@ extension IETF.RFC.`1123`.Domain {
             throw Error.tooManyLabels
         }
 
-        let name = Self.name(of: labels)
+        let name = labels.joined(separator: ".")
         guard name.count <= Limits.maxLength else {
             throw Error.tooLong(name.count)
         }
@@ -248,18 +249,6 @@ extension IETF.RFC.`1123`.Domain {
         } catch {
             throw Error.invalidLabel(error)
         }
-    }
-
-    static func name(of labels: [Label]) -> String {
-        var name = ""
-        var length = labels.dropFirst().count
-        for label in labels { length &+= label.description.utf8.count }
-        name.reserveCapacity(length)
-        for label in labels {
-            if !name.isEmpty { name.append(".") }
-            name.append(label.description)
-        }
-        return name
     }
 
     static func isPunycode(_ label: Label) -> Bool {

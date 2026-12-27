@@ -26,6 +26,7 @@ let package = Package(
     ],
     dependencies: [
         .package(url: "https://github.com/rule-codes/ietf-rfc", branch: "main"),
+        .package(url: "https://github.com/rule-codes/standard-library-extensions", branch: "main"),
         .package(url: "https://github.com/rule-codes/ietf-rfc-1035", branch: "main"),
         .package(
             url: "https://github.com/rule-codes/ascii",
@@ -67,6 +68,10 @@ let package = Package(
                 .product(name: "ASCII", package: "ascii"),
                 .product(name: "ASCII Grammar", package: "ascii"),
                 .product(name: "Byte", package: "byte"),
+                .product(
+                    name: "Standard Library Extensions",
+                    package: "standard-library-extensions"
+                ),
                 .product(name: "Coder", package: "coder", condition: .when(traits: ["Coder"])),
                 .product(name: "Cursor", package: "cursor", condition: .when(traits: ["Coder"])),
                 .product(name: "Parser", package: "parser", condition: .when(traits: ["Coder"])),
