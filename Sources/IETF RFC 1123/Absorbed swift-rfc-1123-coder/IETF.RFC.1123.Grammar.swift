@@ -9,23 +9,11 @@
 
     extension IETF.RFC.`1123`.Grammar {
         static func isLabelByte(_ byte: Byte) -> Bool {
-            let code: ASCII.Code
-            do throws(ASCII.Code.Error) {
-                code = try ASCII.Code(byte)
-            } catch {
-                return false
-            }
-            return code.isLetter || code.isDigit || code == ASCII.Code.hyphen
+            ASCII.Classification.isAlphanumeric(byte.bitPattern) || byte == ASCII.Code.hyphen.byte
         }
 
         static func isDomainByte(_ byte: Byte) -> Bool {
-            let code: ASCII.Code
-            do throws(ASCII.Code.Error) {
-                code = try ASCII.Code(byte)
-            } catch {
-                return false
-            }
-            return code.isLetter || code.isDigit || code == ASCII.Code.hyphen || code == ASCII.Code.period
+            isLabelByte(byte) || byte == ASCII.Code.period.byte
         }
     }
 #endif

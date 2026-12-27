@@ -32,7 +32,7 @@
                 guard let byte = input.next(), IETF.RFC.`1123`.Grammar.isDomainByte(byte) else {
                     input.seek(to: mark)
                     if bytes.last == ASCII.Code.period.byte {
-                        bytes.removeLast()
+                        _ = bytes.popLast()
                         input.seek(to: beforeLastPeriod)
                     }
                     return bytes

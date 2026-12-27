@@ -137,3 +137,79 @@ extension IETF.RFC.`1123`.Domain.Test.Unit {
         }
     }
 }
+
+extension IETF.RFC.`1123`.Domain.Test.Unit {
+
+    @Test
+    func `only a longer domain that ends in the parent's labels is its subdomain`() throws {
+        let parent = try IETF.RFC.`1123`.Domain("example.com")
+
+        #expect(!parent.isSubdomain(of: parent))
+        #expect(!(try IETF.RFC.`1123`.Domain("com")).isSubdomain(of: parent))
+        #expect(!(try IETF.RFC.`1123`.Domain("host.example.org")).isSubdomain(of: parent))
+        #expect(!(try IETF.RFC.`1123`.Domain("host.badexample.com")).isSubdomain(of: parent))
+    }
+
+    @Test
+    func `a domain of one label has no parent, no root and no second level`() throws {
+        let domain = try IETF.RFC.`1123`.Domain("com")
+
+        #expect(domain.parent() == nil)
+        #expect(domain.root() == nil)
+        #expect(domain.sld == nil)
+    }
+
+    @Test
+    func `the parent of a two-label domain is its top level and its root is itself`() throws {
+        let domain = try IETF.RFC.`1123`.Domain("example.com")
+
+        #expect(domain.parent()?.labels.map(\.rawValue) == ["com"])
+        #expect(domain.root()?.labels.map(\.rawValue) == ["example", "com"])
+    }
+
+    @Test
+    func `an added subdomain keeps every label in order`() throws {
+        let domain = try IETF.RFC.`1123`.Domain("example.com").addingSubdomain("api", "v1")
+
+        #expect(domain.name == "api.v1.example.com")
+        #expect(domain.labels.map(\.rawValue) == ["api", "v1", "example", "com"])
+    }
+
+    @Test
+    func `a malformed component is refused wherever a domain is built from components`() throws {
+        let domain = try IETF.RFC.`1123`.Domain("example.com")
+
+        #expect(throws: IETF.RFC.`1123`.Domain.Error.invalidLabel(.empty)) { try domain.addingSubdomain("") }
+        #expect(throws: IETF.RFC.`1123`.Domain.Error.invalidLabel(.empty)) { try IETF.RFC.`1123`.Domain.root("", "com") }
+        #expect(throws: IETF.RFC.`1123`.Domain.Error.invalidLabel(.empty)) { try IETF.RFC.`1123`.Domain.root("example", "") }
+        #expect(throws: IETF.RFC.`1123`.Domain.Error.invalidLabel(.empty)) { try IETF.RFC.`1123`.Domain.subdomain("com", "") }
+    }
+
+    @Test
+    func `a domain is not built from no components`() {
+        #expect(throws: IETF.RFC.`1123`.Domain.Error.empty) { try IETF.RFC.`1123`.Domain.subdomain() }
+        #expect(throws: IETF.RFC.`1123`.Domain.Error.empty) { try IETF.RFC.`1123`.Domain(labels: []) }
+    }
+
+    @Test
+    func `a label names the byte at the edge that it refuses`() {
+        #expect(
+            throws: IETF.RFC.`1123`.Domain.Label.Error.invalidCharacters(
+                "-a",
+                byte: Byte(bitPattern: 0x2D),
+                reason: "Must start with a letter or digit"
+            )
+        ) {
+            try IETF.RFC.`1123`.Domain.Label("-a")
+        }
+        #expect(
+            throws: IETF.RFC.`1123`.Domain.Label.Error.invalidCharacters(
+                "a-",
+                byte: Byte(bitPattern: 0x2D),
+                reason: "Must end with a letter or digit"
+            )
+        ) {
+            try IETF.RFC.`1123`.Domain.Label("a-")
+        }
+    }
+}

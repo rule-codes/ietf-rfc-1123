@@ -66,11 +66,12 @@ extension IETF.RFC.`1123`.Domain {
     public init<Bytes: Swift::Collection>(ascii bytes: Bytes) throws(Error)
     where Bytes.Element == Byte {
         let text = String(decoding: bytes, as: UTF8.self)
-        guard text.utf8.allSatisfy({ $0 < 0x80 }) else {
-            try self.init(text: text, length: bytes.count, notASCII: bytes.first { $0.bitPattern >= 0x80 })
-            return
-        }
-        try self.init(text: text)
+        let isASCII = text.utf8.allSatisfy { $0 < 0x80 }
+        try self.init(
+            text: text,
+            length: bytes.count,
+            notASCII: isASCII ? nil : bytes.first { $0.bitPattern >= 0x80 }
+        )
     }
 
     init(text: String) throws(Error) {
@@ -99,16 +100,11 @@ extension IETF.RFC.`1123`.Domain {
         var labels: [Label] = []
         labels.reserveCapacity(count)
         var rest = name
-        while true {
-            let end = rest.firstIndex(of: period) ?? rest.endIndex
-            do throws(Label.Error) {
-                labels.append(try Label(text: String(text[rest.startIndex..<end]), notASCII: notASCII))
-            } catch {
-                throw Error.invalidLabel(error)
-            }
-            guard end != rest.endIndex else { break }
+        while let end = rest.firstIndex(of: period) {
+            labels.append(try Self.label(rest[..<end], notASCII: notASCII))
             rest = rest[rest.index(after: end)...]
         }
+        labels.append(try Self.label(rest, notASCII: notASCII))
 
         if let tld = labels.last {
             try Self.validateTopLevel(tld)
@@ -116,7 +112,7 @@ extension IETF.RFC.`1123`.Domain {
 
         self.init(
             __unchecked: (),
-            rawValue: isFullyQualified ? String(text[..<name.endIndex]) : text,
+            rawValue: isFullyQualified ? String(Substring(name)) : text,
             labels: labels,
             isFullyQualified: isFullyQualified
         )
@@ -246,10 +242,18 @@ extension IETF.RFC.`1123`.Domain {
 
 extension IETF.RFC.`1123`.Domain {
 
+    private static func label(_ units: Substring.UTF8View, notASCII: Byte?) throws(Error) -> Label {
+        do throws(Label.Error) {
+            return try Label(text: String(decoding: units, as: UTF8.self), notASCII: notASCII)
+        } catch {
+            throw Error.invalidLabel(error)
+        }
+    }
+
     static func name(of labels: [Label]) -> String {
         var name = ""
         var length = labels.dropFirst().count
-        for label in labels { length += label.description.utf8.count }
+        for label in labels { length &+= label.description.utf8.count }
         name.reserveCapacity(length)
         for label in labels {
             if !name.isEmpty { name.append(".") }
@@ -264,14 +268,8 @@ extension IETF.RFC.`1123`.Domain {
 
     static func validateTopLevel(_ tld: Label) throws(Error) {
         guard !isPunycode(tld) else { return }
-        for byte in tld.description.utf8 {
-            let isLetter: Bool
-            do throws(ASCII.Code.Error) {
-                isLetter = try ASCII.Code(Byte(bitPattern: byte)).isLetter
-            } catch {
-                isLetter = false
-            }
-            guard isLetter else {
+        for byte in tld.utf8 {
+            guard ASCII.Classification.isLetter(byte) else {
                 throw Error.invalidTLD(tld.description)
             }
         }

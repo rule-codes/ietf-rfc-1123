@@ -25,7 +25,9 @@
         @Test
         func `reads an absolute host name and leaves the trailing dot`() throws {
             var input = [Byte](utf8: "example.com.")[...]
-            #expect(try IETF.RFC.`1123`.Domain.coder.parse(&input) == "example.com")
+            let domain = try IETF.RFC.`1123`.Domain.coder.parse(&input)
+            #expect(domain == "example.com")
+            #expect(!domain.isFullyQualified)
             #expect(input.first == Byte(bitPattern: 0x2E))
             #expect(input.count == 1)
         }
@@ -88,7 +90,33 @@
         }
     }
 
+    extension IETF.RFC.`1123`.Domain.Test.Unit {
+
+        @Test
+        func `stops at a byte outside ASCII`() throws {
+            var input = ([Byte](utf8: "example.com") + [Byte(bitPattern: 0xE1)])[...]
+            #expect(try IETF.RFC.`1123`.Domain.coder.parse(&input) == "example.com")
+            #expect(Array(input) == [Byte(bitPattern: 0xE1)])
+        }
+
+        @Test
+        func `a lone period is no domain and stays unread`() {
+            var input = [Byte](utf8: ".")[...]
+            #expect(throws: IETF.RFC.`1123`.Domain.Error.empty) {
+                try IETF.RFC.`1123`.Domain.coder.parse(&input)
+            }
+            #expect(input.count == 1)
+        }
+    }
+
     extension IETF.RFC.`1123`.Domain.Label.Test.Unit {
+
+        @Test
+        func `stops at a byte outside ASCII`() throws {
+            var input = ([Byte](utf8: "3-com") + [Byte(bitPattern: 0xE1)])[...]
+            #expect(try IETF.RFC.`1123`.Domain.Label.coder.parse(&input) == "3-com")
+            #expect(Array(input) == [Byte(bitPattern: 0xE1)])
+        }
 
         @Test
         func `reads a label and stops at the dot`() throws {

@@ -64,11 +64,8 @@ extension IETF.RFC.`1123`.Domain.Label {
     public init<Bytes: Swift::Collection>(ascii bytes: Bytes) throws(Error)
     where Bytes.Element == Byte {
         let text = String(decoding: bytes, as: UTF8.self)
-        guard text.utf8.allSatisfy({ $0 < 0x80 }) else {
-            try self.init(text: text, notASCII: bytes.first { $0.bitPattern >= 0x80 })
-            return
-        }
-        try self.init(text: text)
+        let isASCII = text.utf8.allSatisfy { $0 < 0x80 }
+        try self.init(text: text, notASCII: isASCII ? nil : bytes.first { $0.bitPattern >= 0x80 })
     }
 
     init(text: String, notASCII: Byte?) throws(Error) {
