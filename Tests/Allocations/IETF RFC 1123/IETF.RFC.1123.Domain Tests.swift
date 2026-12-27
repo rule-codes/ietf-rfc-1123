@@ -53,5 +53,65 @@
                 )
             }
         }
+
+        @Test
+        func `IETF.RFC.1123.Domain.init(labels:) allocates only its name`() throws {
+            let domain = try IETF.RFC.`1123`.Domain("host.example.com")
+            let labels = domain.labels
+            Self.record("IETF.RFC.`1123`.Domain.init(labels:)", expected: 1) {
+                Benchmark.consume(
+                    Result { () throws(IETF.RFC.`1123`.Domain.Error) in try IETF.RFC.`1123`.Domain(labels: labels) }
+                )
+            }
+        }
+
+        @Test
+        func `IETF.RFC.1123.Domain.addingSubdomain(_:) allocates its labels and its name`() throws {
+            let domain = try IETF.RFC.`1123`.Domain("host.example.com")
+            let components = ["api"]
+            Self.record("IETF.RFC.`1123`.Domain.addingSubdomain(_: [String])", expected: 2) {
+                Benchmark.consume(
+                    Result { () throws(IETF.RFC.`1123`.Domain.Error) in try domain.addingSubdomain(components) }
+                )
+            }
+        }
+
+        @Test
+        func `IETF.RFC.1123.Domain.parent() allocates its labels`() throws {
+            let domain = try IETF.RFC.`1123`.Domain("host.example.com")
+            Self.record("IETF.RFC.`1123`.Domain.parent()", expected: 1) {
+                Benchmark.consume(domain.parent())
+            }
+        }
+
+        @Test
+        func `IETF.RFC.1123.Domain.root() allocates its labels`() throws {
+            let domain = try IETF.RFC.`1123`.Domain("host.example.com")
+            Self.record("IETF.RFC.`1123`.Domain.root()", expected: 1) {
+                Benchmark.consume(domain.root())
+            }
+        }
+
+        @Test
+        func `IETF.RFC.1123.Domain.Coder.parse(_:) allocates its bytes, its name and its labels`() {
+            let bytes = [Byte](utf8: "host.example.com")
+            Self.record("IETF.RFC.`1123`.Domain.Coder.parse(_:)", expected: 4) {
+                var input = bytes[...]
+                Benchmark.consume(
+                    Result { () throws(IETF.RFC.`1123`.Domain.Error) in try IETF.RFC.`1123`.Domain.coder.parse(&input) }
+                )
+            }
+        }
+
+        @Test
+        func `IETF.RFC.1123.Domain.Label.Coder.parse(_:) allocates its bytes and its text`() {
+            let bytes = [Byte](utf8: "a-host-name-of-23-bytes")
+            Self.record("IETF.RFC.`1123`.Domain.Label.Coder.parse(_:)", expected: 3) {
+                var input = bytes[...]
+                Benchmark.consume(
+                    Result { () throws(IETF.RFC.`1123`.Domain.Label.Error) in try IETF.RFC.`1123`.Domain.Label.coder.parse(&input) }
+                )
+            }
+        }
     }
 #endif
