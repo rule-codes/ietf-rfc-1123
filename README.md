@@ -1,16 +1,26 @@
 # ietf-rfc-1123
 
+An independent implementation of IETF RFC 1123. Not affiliated with, endorsed by or certified by the IETF.
+
 Use this package when you need a host name checked against RFC 1123, the rules that let a label start with a digit, as in 123.example.com.
 
 Class: standard.
 
-Licence: AGPL 3.0 only, or the [commercial licence](https://rule.codes/licence), from €1,000 a year.
+Licence: AGPL 3.0 only, or the [commercial licence](https://rule.codes/licence), from €2,000 a year.
 
 ## Install
 
 - `.package(url: "https://github.com/rule-codes/ietf-rfc-1123", branch: "main")`
 - `.product(name: "IETF RFC 1123", package: "ietf-rfc-1123")`
 - `.product(name: "IETF RFC 1123 Foundation Integration", package: "ietf-rfc-1123")`
+
+Module `Either` here has the same name as the one of pointfreeco/swift-prelude; to use both, write:
+
+`.product(name: "Either", package: "swift-prelude", moduleAliases: ["Either": "PointFreeEither"])`
+
+Module `Tagged` here has the same name as the one of pointfreeco/swift-tagged; to use both, write:
+
+`.product(name: "Tagged", package: "swift-tagged", moduleAliases: ["Tagged": "PointFreeTagged"])`
 
 ## Products
 
@@ -44,3 +54,4 @@ Licence: AGPL 3.0 only, or the [commercial licence](https://rule.codes/licence),
 - `IETF.RFC.1123.Domain.Label.Coder.Failure` (typealias)
 - `IETF.RFC.1123.Domain.Label.Coder.Output` (typealias)
 - `IETF.RFC.1123.Domain.Label.Error` (enum)
+- `IETF.RFC.1123.Scan` (enum)
