@@ -1,12 +1,13 @@
 import Foundation
 import IETF_RFC_1123
 import IETF_RFC_1123_Foundation_Integration
+import Standard_Library_Extensions_Test_Support
 import Testing
 
 @Suite
 struct `IETF.RFC.1123+Codable Tests` {
 
-    @Test(.timeLimit(.minutes(1)))
+    @Test(.hang)
     func `a domain codes as its text form`() async throws {
         let domain = try IETF.RFC.`1123`.Domain("example.com")
 
@@ -16,7 +17,7 @@ struct `IETF.RFC.1123+Codable Tests` {
         #expect(try JSONDecoder().decode(IETF.RFC.`1123`.Domain.self, from: encoded) == domain)
     }
 
-    @Test(.timeLimit(.minutes(1)))
+    @Test(.hang)
     func `a decoded domain keeps its labels`() async throws {
         let encoded = Data(#""host.example.com""#.utf8)
 
@@ -26,7 +27,7 @@ struct `IETF.RFC.1123+Codable Tests` {
         #expect(domain.tld! == "com")
     }
 
-    @Test(.timeLimit(.minutes(1)))
+    @Test(.hang)
     func `a malformed domain fails to decode`() async throws {
         let encoded = Data(#""www..com""#.utf8)
 
@@ -35,7 +36,7 @@ struct `IETF.RFC.1123+Codable Tests` {
         }
     }
 
-    @Test(.timeLimit(.minutes(1)))
+    @Test(.hang)
     func `a domain with a digit-led label round-trips`() async throws {
         let domain = try IETF.RFC.`1123`.Domain("www.3com.com")
 
@@ -44,7 +45,7 @@ struct `IETF.RFC.1123+Codable Tests` {
         #expect(try JSONDecoder().decode(IETF.RFC.`1123`.Domain.self, from: encoded) == domain)
     }
 
-    @Test(.timeLimit(.minutes(1)))
+    @Test(.hang)
     func `a label codes as its text form`() async throws {
         let label = try IETF.RFC.`1123`.Domain.Label("example")
 
@@ -54,7 +55,7 @@ struct `IETF.RFC.1123+Codable Tests` {
         #expect(try JSONDecoder().decode(IETF.RFC.`1123`.Domain.Label.self, from: encoded) == label)
     }
 
-    @Test(.timeLimit(.minutes(1)))
+    @Test(.hang)
     func `a malformed label fails to decode`() async throws {
         let encoded = Data(#""-bad-""#.utf8)
 
@@ -63,7 +64,7 @@ struct `IETF.RFC.1123+Codable Tests` {
         }
     }
 
-    @Test(.timeLimit(.minutes(1)))
+    @Test(.hang)
     func `a digit-led label round-trips`() async throws {
         let label = try IETF.RFC.`1123`.Domain.Label("3com")
 
