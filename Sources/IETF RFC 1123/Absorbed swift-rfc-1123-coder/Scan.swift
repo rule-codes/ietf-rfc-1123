@@ -45,7 +45,7 @@
         }
 
         static func append<Buffer: RangeReplaceableCollection<Byte>>(_ string: String, into buffer: inout Buffer) {
-            buffer.append(contentsOf: string.utf8.lazy.map(Byte.init(bitPattern:)))
+            buffer.append(utf8: string)
         }
     }
 #endif

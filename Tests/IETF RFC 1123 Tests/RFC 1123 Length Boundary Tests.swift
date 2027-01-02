@@ -9,7 +9,7 @@
         @Suite
         struct `RFC 1123 length and hyphen boundaries` {
             private func slice(_ text: String) -> ArraySlice<Byte> {
-                ArraySlice(Array(text.utf8).map(Byte.init(bitPattern:)))
+                ArraySlice([Byte](utf8: text))
             }
 
             @Test

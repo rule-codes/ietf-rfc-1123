@@ -41,7 +41,7 @@
                 let domain = try IETF.RFC.`1123`.Domain("Host.Example.COM")
                 var wire: [Byte] = []
                 IETF.RFC.`1123`.Domain.serialize(domain, into: &wire)
-                #expect(String(decoding: wire.map(\.bitPattern), as: UTF8.self) == domain.description)
+                #expect(String(decoding: wire, as: UTF8.self) == domain.description)
             }
         }
     }
